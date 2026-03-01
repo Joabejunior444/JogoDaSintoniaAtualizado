@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sintonia Game Premium</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet" />
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.75);
+            --primary: #8b5cf6;
+            --primary-hover: #a855f7;
+            --accent-cyan: #22d3ee;
+            --accent-pink: #f43f5e;
+            --accent-yellow: #fbbf24;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background-color: var(--bg-color);
+            background-image: radial-gradient(circle at top right, #1e1b4b, #0f172a, #020617);
+            color: var(--text-main);
+            overflow: hidden;
+        }
+
+        /* --- LOADING --- */
+        #loadingScreen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-image: radial-gradient(circle at center, #1e1b4b, #0f172a);
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            z-index: 9999; transition: opacity 0.6s ease;
+        }
+        .wave-container { display: flex; gap: 6px; margin-bottom: 20px; height: 50px; align-items: center; }
+        .wave-bar { width: 8px; height: 10px; background: var(--accent-cyan); border-radius: 4px; animation: wave 1s ease-in-out infinite; }
+        .wave-bar:nth-child(2) { animation-delay: 0.1s; background: var(--primary); }
+        .wave-bar:nth-child(3) { animation-delay: 0.2s; background: var(--accent-pink); }
+        .wave-bar:nth-child(4) { animation-delay: 0.3s; background: var(--accent-yellow); }
+        .wave-bar:nth-child(5) { animation-delay: 0.4s; background: var(--accent-cyan); }
+        @keyframes wave { 0%, 100% { height: 10px; } 50% { height: 50px; box-shadow: 0 0 15px currentColor;} }
+
+        /* --- CONTAINERS BASE --- */
+        .container-box {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            padding: 2.5rem;
+            border-radius: 24px;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6), inset 0 0 20px rgba(255,255,255,0.02);
+            width: 650px;
+            max-width: 90vw;
+            display: none;
+            text-align: center;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .container-box::-webkit-scrollbar { width: 6px; }
+        .container-box::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 10px; }
+
+        .title {
+            font-weight: 800; font-size: 3rem;
+            background: linear-gradient(to right, var(--accent-cyan), var(--primary));
+            -webkit-background-clip: text; color: transparent;
+            margin-top: 0; margin-bottom: 5px; letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+        .subtitle { font-size: 1.1rem; color: var(--text-muted); margin-bottom: 25px; font-weight: 300; }
+
+        /* --- CABEÇALHO COM SOM --- */
+        .header-top {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 20px; border-bottom: 1px solid var(--glass-border); padding-bottom: 15px;
+        }
+        .sound-btn {
+            background: rgba(255,255,255,0.1); border: none; color: white;
+            width: 45px; height: 45px; border-radius: 50%; font-size: 1.2rem;
+            cursor: pointer; transition: 0.3s; display: flex; align-items: center; justify-content: center;
+        }
+        .sound-btn:hover { background: var(--primary); transform: scale(1.1); box-shadow: 0 0 15px var(--primary); }
+
+        /* --- CATEGORY CARDS INTERATIVOS --- */
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        .cat-card {
+            background: rgba(15, 23, 42, 0.6);
+            border: 2px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 15px 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            color: var(--text-muted);
+            display: flex; flex-direction: column; align-items: center; gap: 8px;
+        }
+        .cat-card span { font-size: 2rem; }
+        .cat-card:hover { border-color: var(--primary); transform: translateY(-3px); }
+        .cat-card.active {
+            background: rgba(139, 92, 246, 0.2);
+            border-color: var(--primary);
+            color: white;
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.4);
+        }
+
+        /* --- WIDGETS DE CONTROLE (+ E -) --- */
+        .settings-row {
+            display: flex; justify-content: space-between; gap: 20px; margin-bottom: 25px;
+        }
+        .control-widget {
+            flex: 1; background: rgba(0,0,0,0.2); border-radius: 16px; padding: 15px;
+            border: 1px solid var(--glass-border);
+        }
+        .control-widget label { display: block; color: var(--text-muted); margin-bottom: 10px; font-weight: 600; font-size: 0.9rem;}
+        .counter-ui {
+            display: flex; align-items: center; justify-content: center; gap: 15px;
+        }
+        .counter-btn {
+            width: 40px; height: 40px; border-radius: 12px; background: rgba(255,255,255,0.1);
+            border: none; color: white; font-size: 1.5rem; font-weight: bold; cursor: pointer;
+            transition: 0.2s;
+        }
+        .counter-btn:hover { background: var(--accent-cyan); color: #000; box-shadow: 0 0 10px var(--accent-cyan); }
+        .counter-value { font-size: 1.5rem; font-weight: 800; width: 40px; }
+
+        /* --- INPUTS DE TIME --- */
+        .teams-inputs { display: flex; flex-direction: column; gap: 10px; margin-bottom: 25px; }
+        .team-name-input {
+            width: 100%; padding: 12px 20px; border-radius: 12px; box-sizing: border-box;
+            border: 1px solid var(--glass-border); background: rgba(15, 23, 42, 0.6);
+            color: white; font-family: 'Poppins', sans-serif; font-size: 1rem;
+            transition: all 0.3s ease; text-align: center;
+        }
+        .team-name-input:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 15px rgba(139, 92, 246, 0.3); transform: scale(1.02); }
+
+        /* --- BOTÕES GERAIS --- */
+        .btn-main {
+            width: 100%; font-family: 'Poppins', sans-serif; font-size: 1.2rem; font-weight: 800;
+            padding: 16px; cursor: pointer; color: white; border: none; border-radius: 16px;
+            background: linear-gradient(135deg, var(--primary), #6366f1);
+            transition: all 0.3s ease; box-shadow: 0 8px 25px rgba(139, 92, 246, 0.4);
+            text-transform: uppercase; letter-spacing: 1px;
+        }
+        .btn-main:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(139, 92, 246, 0.6); }
+        .btn-main:active { transform: translateY(0); }
+        
+        .btn-secondary { background: rgba(255, 255, 255, 0.1); margin-top: 15px; box-shadow: none; font-size: 1rem; }
+        .btn-secondary:hover { background: rgba(255, 255, 255, 0.2); }
+
+        /* Botão de Pular Dica */
+        #skipClueButton {
+            background: transparent; border: 1px solid var(--text-muted); color: var(--text-muted);
+            padding: 6px 16px; border-radius: 20px; cursor: pointer; font-family: 'Poppins', sans-serif;
+            font-size: 0.85rem; font-weight: 600; margin: 10px auto 0; transition: all 0.3s ease;
+            display: inline-block; text-transform: uppercase;
+        }
+        #skipClueButton:hover { background: rgba(255,255,255,0.1); color: white; border-color: white; }
+
+        /* --- ALVO E PONTEIRO --- */
+        .board {
+            width: 100%; max-width: 450px; height: 225px; background-color: #1e293b;
+            border-radius: 250px 250px 0 0; position: relative; overflow: hidden; margin: 0 auto;
+            border: 2px solid rgba(255, 255, 255, 0.05); border-bottom: none;
+            box-shadow: inset 0 10px 40px rgba(0, 0, 0, 0.6);
+        }
+        .target-area { width: 100%; height: 100%; border-radius: 250px 250px 0 0; position: absolute; transition: opacity 0.5s ease-in-out; }
+        .needle-container {
+            position: absolute; bottom: 0; left: 50%; width: 60px; height: 215px;
+            transform: translateX(-50%); cursor: pointer; z-index: 10;
+        }
+        .needle {
+            position: absolute; bottom: 0; left: 50%; width: 6px; height: 215px;
+            background-color: #ffffff; transform-origin: bottom center; transition: transform 0.1s ease;
+            border-radius: 4px; box-shadow: 0 0 20px rgba(255, 255, 255, 0.8); display: none;
+        }
+        .needle::after {
+            content: ''; position: absolute; bottom: -8px; left: -9px; width: 24px; height: 24px;
+            background-color: var(--accent-cyan); border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 15px rgba(0,0,0,0.8);
+        }
+
+        /* --- DICAS --- */
+        .clues-container {
+            display: flex; align-items: center; justify-content: center; margin-top: 30px;
+            padding: 15px; background: rgba(0, 0, 0, 0.3); border-radius: 16px; border: 1px solid var(--glass-border);
+        }
+        .clue { flex: 1; font-size: 1.2rem; font-weight: 800; color: var(--accent-cyan); text-align: center; text-transform: uppercase;}
+        #rightClue { color: var(--accent-pink); }
+        .bidirectional-arrow {
+            width: 50px; height: 2px; background-color: rgba(255, 255, 255, 0.2); position: relative; margin: 0 20px;
+        }
+
+        /* --- PLACAR --- */
+        .game-controls { display: flex; gap: 15px; margin-top: 20px; }
+        .game-controls button { flex: 1; }
+        #scoreFeedback { margin-top: 15px; min-height: 35px; font-weight: 800; font-size: 1.2rem; }
+        
+        .score-board {
+            margin-top: 20px; display: flex; justify-content: center; flex-wrap: wrap; gap: 15px;
+            padding: 15px; background: rgba(0,0,0,0.2); border-radius: 16px; border: 1px solid var(--glass-border);
+        }
+        .team-badge {
+            background: rgba(255, 255, 255, 0.05); padding: 10px 20px; border-radius: 12px;
+            border: 1px solid var(--glass-border); color: var(--text-muted); transition: all 0.3s ease;
+            display: flex; flex-direction: column; gap: 5px; min-width: 100px;
+        }
+        .team-badge span { font-size: 1.5rem; font-weight: 800; color: white; }
+        .team-badge.active-turn {
+            background: rgba(34, 211, 238, 0.15); border-color: var(--accent-cyan);
+            color: var(--accent-cyan); transform: scale(1.05); box-shadow: 0 0 20px rgba(34, 211, 238, 0.2);
+        }
+
+        /* --- TELA DE VITÓRIA --- */
+        #victoryScreen { display: none; text-align: center; }
+        .trophy { font-size: 6rem; margin-bottom: 20px; animation: bounce 2s infinite ease-in-out; }
+        .winner-name { font-size: 3rem; color: var(--accent-yellow); font-weight: 800; margin-bottom: 10px; text-transform: uppercase; text-shadow: 0 0 20px rgba(251, 191, 36, 0.5);}
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
+
+        /* --- MODAL DE REGRAS --- */
+        .modal {
+            display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%;
+            background-color: rgba(15, 23, 42, 0.8); backdrop-filter: blur(8px);
+        }
+        .modal-content {
+            background: var(--card-bg); border: 1px solid var(--glass-border); margin: 5% auto;
+            padding: 30px; width: 90%; max-width: 500px; border-radius: 24px; color: var(--text-main);
+            transform: translateY(-50px); opacity: 0; transition: all 0.3s ease-out; box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+        }
+        .modal.show .modal-content { transform: translateY(0); opacity: 1; }
+        .modal h2 { color: var(--accent-cyan); text-align: center; margin-top: 0;}
+        .modal-body { line-height: 1.8; color: var(--text-muted); text-align: left;}
+        .modal-body b { color: var(--text-main); }
+        .badge-color { display: inline-block; width: 15px; height: 15px; border-radius: 50%; margin-right: 10px; vertical-align: middle; }
+
+        @media (max-width: 768px) {
+            body { padding: 10px 0; overflow-y: auto;}
+            .container-box { padding: 1.5rem; }
+            .settings-row { flex-direction: column; gap: 15px;}
+            .board { height: 150px; }
+            .target-area { height: 150px; }
+            .needle { height: 140px; }
+            .title { font-size: 2.2rem; }
+            .clue { font-size: 1rem; }
+            .bidirectional-arrow { display: none; }
+            .category-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="loadingScreen">
+        <h1 class="title">Sintonia</h1>
+        <div class="wave-container">
+            <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+            <div class="wave-bar"></div><div class="wave-bar"></div>
+        </div>
+        <p style="color: var(--text-muted); letter-spacing: 2px;">INICIANDO SISTEMA...</p>
+    </div>
+
+    <div id="howToPlayModal" class="modal">
+        <div class="modal-content">
+            <h2>Como Jogar</h2>
+            <div class="modal-body">
+                <ol>
+                    <li>Um par de conceitos opostos será exibido (Ex: Quente e Frio).</li>
+                    <li>Um jogador (o <b>Vidente</b>) sabe onde está o alvo escondido. Ele deve dar <b>UMA DICA</b> que se encaixe no local do alvo entre os dois conceitos.</li>
+                    <li>A equipe discute a dica e gira o ponteiro para onde acham que o alvo está.</li>
+                    <li>Clique em <b>Ocultar Alvo e Jogar</b> para começar a adivinhar.</li>
+                    <li>Clique em <b>Confirmar Palpite</b> para revelar a pontuação.</li>
+                </ol>
+                <div style="background: rgba(0,0,0,0.2); padding: 15px; border-radius: 12px; margin-top: 15px;">
+                    <p style="margin: 0 0 10px 0; font-weight: bold; text-align: center;">Pontuação</p>
+                    <div style="margin-bottom: 5px;"><span class="badge-color" style="background: var(--accent-cyan);"></span>5 Pontos (Mosca)</div>
+                    <div style="margin-bottom: 5px;"><span class="badge-color" style="background: var(--accent-yellow);"></span>3 Pontos (Perto)</div>
+                    <div style="margin-bottom: 5px;"><span class="badge-color" style="background: var(--accent-pink);"></span>1 Ponto (Borda)</div>
+                    <div><span class="badge-color" style="background: #1e293b;"></span>0 Pontos (Errou)</div>
+                </div>
+            </div>
+            <button class="btn-main btn-secondary close-button" style="width: 100%;">Entendi</button>
+        </div>
+    </div>
+
+    <div id="teamSetup" class="container-box">
+        <div class="header-top">
+            <h1 class="title" style="font-size: 2.2rem; margin:0;">Sintonia</h1>
+            <button class="sound-btn" id="soundToggleSetup" title="Ativar/Desativar Som">🔊</button>
+        </div>
+        
+        <p style="color: var(--text-muted); margin-top: -10px; margin-bottom: 25px; font-weight: 600;">Selecione os parâmetros da partida</p>
+        
+        <div class="category-grid">
+            <div class="cat-card active" data-cat="geral">
+                <span>🎲</span>Geral
+            </div>
+            <div class="cat-card" data-cat="futebol">
+                <span>⚽</span>Futebol
+            </div>
+            <div class="cat-card" data-cat="cotidiano">
+                <span>☕</span>Cotidiano
+            </div>
+            <div class="cat-card" data-cat="entretenimento">
+                <span>🎬</span>Cultura
+            </div>
+        </div>
+
+        <div class="settings-row">
+            <div class="control-widget">
+                <label>PONTOS PARA VENCER</label>
+                <div class="counter-ui">
+                    <button class="counter-btn" id="scoreMinus">-</button>
+                    <span class="counter-value" id="maxScoreDisplay">15</span>
+                    <button class="counter-btn" id="scorePlus">+</button>
+                </div>
+            </div>
+            <div class="control-widget">
+                <label>Nº DE EQUIPES</label>
+                <div class="counter-ui">
+                    <button class="counter-btn" id="teamMinus">-</button>
+                    <span class="counter-value" id="teamCountDisplay">2</span>
+                    <button class="counter-btn" id="teamPlus">+</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="teams-inputs" id="teamNames"></div>
+        
+        <button id="startGame" class="btn-main">INICIAR PARTIDA</button>
+        <button id="howToPlayButton" class="btn-main btn-secondary">REGRAS DO JOGO</button>
+    </div>
+
+    <div id="gameContainer" class="container-box">
+        <div class="header-top">
+            <div id="currentTurnDisplay" style="font-size: 1.2rem; font-weight: 800; color: var(--accent-cyan);">Vez da Equipe X</div>
+            <button class="sound-btn" id="soundToggleGame" title="Ativar/Desativar Som">🔊</button>
+        </div>
+        
+        <div class="board">
+            <div class="target-area" id="targetArea"></div>
+            <div class="needle-container" id="needleContainer">
+                <div class="needle" id="needle"></div>
+            </div>
+        </div>
+        
+        <div class="clues-container">
+            <div class="clue" id="leftClue"></div>
+            <div class="bidirectional-arrow"></div>
+            <div class="clue" id="rightClue"></div>
+        </div>
+        
+        <button id="skipClueButton">↻ Trocar Palavras</button>
+        
+        <div id="scoreFeedback">Aguardando jogada...</div>
+
+        <div class="game-controls">
+            <button id="toggleButton" class="btn-main">OCULTAR ALVO E JOGAR</button>
+            <button id="nextRoundButton" class="btn-main" style="display: none;">PRÓXIMO TURNO</button>
+        </div>
+        
+        <div class="score-board" id="totalScore"></div>
+        <button id="newGameButton" class="btn-main btn-secondary" style="background: rgba(244, 63, 94, 0.1); color: var(--accent-pink);">Encerrar Partida</button>
+    </div>
+
+    <div id="victoryScreen" class="container-box">
+        <div class="trophy">🏆</div>
+        <h2 style="color: var(--text-muted); font-weight: 400; font-size: 1.5rem; margin-bottom: 0;">TEMOS UM VENCEDOR!</h2>
+        <div class="winner-name" id="winnerName">Equipe 1</div>
+        <p style="color: var(--accent-cyan); font-size: 1.2rem; font-weight: bold; margin-bottom: 40px;" id="winnerScoreDisplay">Atingiu 15 pontos!</p>
+        <button id="playAgainButton" class="btn-main">JOGAR NOVAMENTE</button>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <script>
+        // --- SISTEMA DE ÁUDIO (Sintetizador Integrado JS) ---
+        let soundEnabled = true;
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        let audioCtx;
+
+        function initAudio() { if (!audioCtx) audioCtx = new AudioContext(); }
+
+        function playTone(freq, type, duration, vol = 0.1) {
+            if (!soundEnabled) return;
+            initAudio();
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            osc.type = type; osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            
+            gainNode.gain.setValueAtTime(vol, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+            
+            osc.connect(gainNode); gainNode.connect(audioCtx.destination);
+            osc.start(); osc.stop(audioCtx.currentTime + duration);
+        }
+
+        function playTick() { playTone(800, 'sine', 0.05, 0.05); } 
+        function playReveal() { playTone(400, 'square', 0.3, 0.08); setTimeout(() => playTone(600, 'square', 0.5, 0.08), 150); } 
+        function playWin() { 
+            const notes = [440, 554, 659, 880];
+            notes.forEach((freq, i) => setTimeout(() => playTone(freq, 'triangle', 0.3, 0.1), i * 150));
+        }
+        function playFail() { playTone(200, 'sawtooth', 0.4, 0.1); setTimeout(() => playTone(150, 'sawtooth', 0.6, 0.1), 200); }
+
+        const soundBtns = [document.getElementById('soundToggleSetup'), document.getElementById('soundToggleGame')];
+        soundBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                soundEnabled = !soundEnabled;
+                soundBtns.forEach(b => b.textContent = soundEnabled ? '🔊' : '🔇');
+            });
+        });
+
+        // --- DADOS DO JOGO ---
+        const categoriasDeDicas = {
+            geral: [
+                ["Má Companhia", "Boa Companhia"], ["Filme Terrível", "Filme Ótimo"],
+                ["Pessoa Esquecível", "Pessoa Memorável"], ["Comida Seca", "Comida Molhada"],
+                ["Fácil de Fazer", "Difícil de Fazer"], ["Sensação Ruim", "Sensação Boa"],
+                ["Sem Pelo", "Peludo"], ["Difícil de Lembrar", "Fácil de Lembrar"],
+                ["Frio", "Quente"], ["Inflexível", "Flexível"],
+                ["Comida Limpa", "Comida Bagunçada"], ["Comida que Exige Talheres", "Comida de Comer com a Mão"],
+                ["Querer", "Precisar"], ["Coisa Estranha de Possuir", "Coisa Normal de Possuir"],
+                ["Mal Feito", "Bem Feito"], ["Lugar Silencioso", "Lugar Barulhento"],
+                ["Comum", "Raro"], ["Má Influência", "Modelo a Seguir"],
+                ["Animal Pontudo", "Animal Redondo"], ["Duro", "Macio"],
+                ["Feio", "Bonito"], ["Trabalho Mal Pago", "Trabalho Bem Pago"],
+                ["Habilidade Subestimada", "Habilidade Superestimada"], ["Emoji Nada Sexy", "Emoji Sexy"],
+                ["Inútil", "Útil"], ["Vilão", "Herói"],
+                ["Pior Dia de Todos", "Melhor Dia de Todos"], ["Hobby Chato", "Hobby Empolgante"],
+                ["Superpoder Inútil", "Superpoder Incrível"], ["Truque de Festa Sem Graça", "Truque de Festa Legal"],
+                ["Pior Lugar para Primeiro Encontro", "Lugar Perfeito para Primeiro Encontro"], ["Assunto de Conversa Constrangedor", "Assunto de Conversa Envolvente"],
+                ["Pior Sabor de Pizza", "Melhor Sabor de Pizza"], ["Som Irritante", "Som Satisfatório"],
+                ["Roupa Desconfortável", "Roupa Confortável"], ["Pior Cheiro", "Melhor Cheiro"],
+                ["Matéria Chata", "Matéria Fascinante"], ["Presente Terrível", "Presente Atencioso"],
+                ["Hábito Não Saudável", "Hábito Saudável"], ["Pior Tarefa Doméstica", "Tarefa Doméstica Mais Satisfatória"],
+                ["Música Esquecível", "Música Chiclete"], ["App Inútil", "App Indispensável"],
+                ["Nome Terrível de Supervilão", "Nome Incrível de Super-Herói"], ["Pior Sabor", "Melhor Sabor"],
+                ["Exposição de Museu Chata", "Exposição de Museu Surpreendente"], ["Nome Terrível de Banda", "Nome Incrível de Banda"],
+                ["Pior Frase de Anuário", "Melhor Frase de Anuário"], ["Desculpa Sem Graça", "Desculpa Convincente"],
+                ["Mascote Terrível", "Mascote Adorável"], ["Pior Invenção", "Invenção que Muda a Vida"],
+                ["Comercial Irritante", "Comercial Memorável"], ["Cantada Horrível", "Cantada Suave"],
+                ["Pior Recheio de Sanduíche", "Melhor Recheio de Sanduíche"], ["Protetor de Tela Chato", "Protetor de Tela Hipnotizante"],
+                ["Truque de Vida Inútil", "Truque de Vida Revolucionário"], ["Premissa Terrível de Sitcom", "Premissa Hilária de Sitcom"],
+                ["Pior Música de Karaokê", "Música de Karaokê que Agrada a Todos"], ["Tendência Irritante nas Redes Sociais", "Tendência Divertida nas Redes Sociais"],
+                ["Nome Artístico Terrível", "Nome Artístico Inesquecível"], ["Pior Trava-Língua", "Trava-Língua Mais Difícil"],
+                ["Tatuagem Terrível", "Tatuagem Significativa"], ["Pior Adesivo de Para-choque", "Adesivo de Para-choque Inteligente"],
+                ["Bordão Irritante", "Bordão Icônico"], ["Nome Terrível de Time", "Nome Intimidador de Time"],
+                ["Pior Combinação de Sabores", "Combinação de Sabores Surpreendentemente Deliciosa"], ["Disciplina Universitária Inútil", "Disciplina Universitária que Muda a Vida"],
+                ["Tema Terrível de Podcast", "Tema de Podcast Viciante"], ["Pior Brinquedo de Parque de Diversões", "Brinquedo Radical de Parque de Diversões"],
+                ["Truque Irritante de Animal de Estimação", "Truque Impressionante de Animal de Estimação"], ["Treino Terrível", "Treino Eficiente"],
+                ["Pior Jogo de Tabuleiro", "Jogo de Tabuleiro Viciante"], ["Hábito Irritante", "Mania Encantadora"],
+                ["Pegadinha Terrível", "Pegadinha Inofensiva"], ["Pior Mascote de Cereal", "Mascote de Cereal Querido"],
+                ["Som de Alarme Irritante", "Alarme Suave para Acordar"], ["Destino de Férias Terrível", "Destino de Férias dos Sonhos"],
+                ["Pior Brinquedo", "Brinquedo Indispensável"], ["Personagem Irritante de TV", "Personagem Favorito dos Fãs"],
+                ["Efeito Colateral Terrível de Superpoder", "Vantagem Incrível de Superpoder"], ["Pior Sabor de Sorvete", "Sabor Inovador de Sorvete"],
+                ["Abreviação de Texto Irritante", "Abreviação de Texto Útil"], ["Ideia Terrível de Fantasia", "Ideia Criativa de Fantasia"],
+                ["Pior Erro na Cozinha", "Dica de Cozinha Revolucionária"], ["Exercício Irritante", "Exercício Divertido"],
+                ["Forma Terrível de Terminar", "Forma Respeitosa de Terminar"], ["Pior Pôster Motivacional", "Pôster Realmente Motivador"],
+                ["Recurso Irritante do Carro", "Recurso Útil do Carro"], ["Esconderijo Terrível", "Esconderijo Inteligente"],
+                ["Pior Tendência da Época dos Seus Pais", "Tendência Retrô Legal"], ["Comportamento Irritante de Turista", "Comportamento Respeitoso de Turista"],
+                ["Hábito Terrível de Colega de Quarto", "Qualidade Ideal de Colega de Quarto"], ["Pior Motivo para Faltar ao Trabalho", "Motivo Legítimo para Faltar ao Trabalho"],
+                ["Notificação Irritante no Celular", "Notificação Importante no Celular"], ["Nome Terrível de Barco", "Nome Inteligente de Barco"],
+                ["Pior Motivo para Terminar", "Motivo Válido para Terminar"], ["Comportamento Irritante na Academia", "Etiqueta Correta na Academia"],
+                ["Companhia Aérea Terrível", "Companhia Aérea Bem Avaliada"], ["Pior Grafite de Banheiro", "Grafite Profundo de Banheiro"],
+                ["Comportamento Irritante em Show", "Comportamento Atencioso em Show"], ["Casa Terrível de Hogwarts", "Melhor Casa de Hogwarts"],
+                ["Pior Motivo para Ter um Pet", "Ótimo Motivo para Ter um Pet"], ["Assunto Irritante no Título de Email", "Título de Email que Chama Atenção"],
+                ["Nome Terrível de Rede Wi-Fi", "Nome Criativo de Rede Wi-Fi"]
+            ],
+
+            futebol: [
+                // --- AS QUE VOCÊ JÁ TINHA ---
+                ["Perna de Pau", "Craque"], ["Time Retranqueiro", "Time Ofensivo"],
+                ["Jogo Chato (0x0)", "Jogaço Histórico"], ["Uniforme Feio", "Uniforme Lindo"],
+                ["Goleiro Frangueiro", "Paredão"], ["Estádio Raiz", "Arena Moderna"],
+                ["Falta Normal", "Pra Cartão Vermelho"], ["Ídolo", "Mercenário"],
+                ["Jogada Ensaiada Ruim", "Jogada Genial"], ["Torcida Fria", "Torcida Fanática"],
+                ["Narrador Chato", "Narrador Emoção"], ["Contratação Flop", "Contratação do Ano"],
+                ["Jogador Pipoqueiro", "Jogador Decisivo"], ["Gol Cagado", "Gol de Placa"],
+                ["Zagueiro Brucutu", "Zagueiro Clássico"], ["Atacante Fominha", "Garçom da Equipe"],
+                ["Treinador Pardal", "Gênio da Tática"], ["Torcedor Modinha", "Torcedor Raiz"],
+                ["Comentarista Clubista", "Comentarista Imparcial"], ["Chute na Lua", "Chute na Gaveta"],
+                ["Lateral Avenida", "Muralha na Defesa"], ["Eterna Promessa", "Craque Consagrado"],
+                ["Jogo de Compadre", "Clássico Pegado"], ["Cavar Pênalti", "Jogar Limpo"],
+                ["Diretoria Amadora", "Gestão Profissional"], ["Mascote Bizarro", "Mascote Carismático"],
+                ["Drible Inútil", "Drible Objetivo"], ["Vestiário Rachado", "Elenco Unido"],
+                ["Toca de Lado", "Joga pra Frente"], ["VAR Injusto", "VAR Justo"],
+
+                // --- AS NOVAS ADICIONADAS ---
+                ["Bagre", "Bola de Ouro"], ["Jogador Baladeiro", "Atleta Focado"],
+                ["Gramado de Pasto", "Tapete Europeu"], ["Bicão pro Mato", "Saída de Bola Sustentada"],
+                ["Pelada de Fim de Semana", "Final de Copa do Mundo"], ["Jogador de Vidro (Machuca)", "Homem de Ferro"],
+                ["Clube sem Tradição", "Camisa Pesada"], ["Chuveirinho na Área", "Tiki-Taka"],
+                ["Juiz Ladrão", "Árbitro Padrão FIFA"], ["Amistoso Sem Graça", "Mata-mata de Libertadores"],
+                ["Defesa Vazada", "Zaga Intransponível"], ["Salário Atrasado", "Pagamento em Dia"],
+                ["Rebaixamento Vergonhoso", "Título Invicto"], ["Ingresso Facada (Caro)", "Ingresso Popular"],
+                ["Tiriça em Campo", "Motorzinho do Time"], ["Grito de 'Olé' Cedo Demais", "Grito de Campeão"],
+                ["Torcedor Corneta", "Apoiador Incondicional"], ["Tática Ultrapassada", "Futebol Moderno"],
+                ["Substituição Covarde", "Substituição Ousada"], ["Frango Histórico", "Defesa do Século"],
+                ["Bandeirinha Perdido", "Impedimento Milimétrico Corretíssimo"], ["Futebol Várzea", "Nível Champions League"]
+            ],
+
+            cotidiano: [ 
+                ["Inútil", "Útil"], ["Querer", "Precisar"], ["Fácil", "Difícil"], 
+                ["Comum", "Raro"], ["Hábito Ruim", "Hábito Bom"], ["Gastador", "Econômico"],
+                ["Madrugador", "Notívago"]
+            ],
+
+            entretenimento: [ 
+                ["Música Chata", "Música Animada"], ["Jogo Chato", "Jogo Viciante"], 
+                ["Personagem Irritante", "Personagem Amado"], ["Final Decepcionante", "Final Épico"] 
+            ],
+
+            sensorial: [ 
+                ["Seco", "Molhado"], ["Frio", "Quente"], ["Inflexível", "Flexível"], 
+                ["Mal Feito", "Bem Feito"], ["Feio", "Bonito"], ["Duro", "Macio"], 
+                ["Cheiro Ruim", "Cheiro Bom"], ["Amargo", "Doce"] 
+            ]
+        };
+        
+        // AQUI ESTAVA O ERRO! Agora a categoria 'geral' preserva sua própria lista e apenas ACRESCENTA as outras!
+        categoriasDeDicas.geral = [ 
+            ...categoriasDeDicas.geral, 
+            ...categoriasDeDicas.futebol, 
+            ...categoriasDeDicas.cotidiano, 
+            ...categoriasDeDicas.entretenimento, 
+            ...categoriasDeDicas.sensorial 
+        ];
+
+        let currentCategory = "geral";
+        let numTeams = 2;
+        let maxScore = 15;
+        let teams = [];
+        let currentTeamIndex = 0;
+        
+        let isDragging = false;
+        let targetAngle = 0;
+        let isTargetVisible = true;
+        let canMoveNeedle = false;
+        let lastTickAngle = 0;
+
+        // --- ELEMENTOS DO DOM ---
+        const ui = {
+            loading: document.getElementById('loadingScreen'),
+            setup: document.getElementById('teamSetup'),
+            game: document.getElementById('gameContainer'),
+            victory: document.getElementById('victoryScreen'),
+            
+            catCards: document.querySelectorAll('.cat-card'),
+            teamMinus: document.getElementById('teamMinus'),
+            teamPlus: document.getElementById('teamPlus'),
+            teamCountDisplay: document.getElementById('teamCountDisplay'),
+            scoreMinus: document.getElementById('scoreMinus'),
+            scorePlus: document.getElementById('scorePlus'),
+            maxScoreDisplay: document.getElementById('maxScoreDisplay'),
+            teamNamesContainer: document.getElementById('teamNames'),
+            
+            targetArea: document.getElementById("targetArea"),
+            needleContainer: document.getElementById("needleContainer"),
+            needle: document.getElementById("needle"),
+            toggleBtn: document.getElementById("toggleButton"),
+            nextBtn: document.getElementById("nextRoundButton"),
+            skipBtn: document.getElementById("skipClueButton"), 
+            scoreFeedback: document.getElementById("scoreFeedback"),
+            totalScoreBoard: document.getElementById("totalScore"),
+            turnDisplay: document.getElementById("currentTurnDisplay")
+        };
+
+        // --- INICIALIZAÇÃO E LOADING ---
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                ui.loading.style.opacity = '0';
+                setTimeout(() => { ui.loading.style.display = 'none'; ui.setup.style.display = 'block'; renderTeamInputs(); }, 600);
+            }, 1500);
+        });
+
+        // --- LÓGICA DE SETUP ---
+        ui.catCards.forEach(card => {
+            card.addEventListener('click', () => {
+                ui.catCards.forEach(c => c.classList.remove('active'));
+                card.classList.add('active');
+                currentCategory = card.getAttribute('data-cat');
+                if(soundEnabled) initAudio(); playTick();
+            });
+        });
+
+        ui.teamMinus.onclick = () => { if(numTeams > 1) { numTeams--; updateSetupUI(); playTick(); }};
+        ui.teamPlus.onclick = () => { if(numTeams < 6) { numTeams++; updateSetupUI(); playTick(); }};
+        ui.scoreMinus.onclick = () => { if(maxScore > 5) { maxScore -= 5; updateSetupUI(); playTick(); }};
+        ui.scorePlus.onclick = () => { if(maxScore < 30) { maxScore += 5; updateSetupUI(); playTick(); }};
+
+        function updateSetupUI() {
+            ui.teamCountDisplay.textContent = numTeams;
+            ui.maxScoreDisplay.textContent = maxScore;
+            renderTeamInputs();
+        }
+
+        function renderTeamInputs() {
+            const currentInputs = Array.from(ui.teamNamesContainer.children).map(i => i.value);
+            ui.teamNamesContainer.innerHTML = '';
+            for (let i = 0; i < numTeams; i++) {
+                const input = document.createElement('input');
+                input.type = 'text'; input.className = 'team-name-input';
+                input.placeholder = `Nome da Equipe ${i + 1}`;
+                input.value = currentInputs[i] || '';
+                ui.teamNamesContainer.appendChild(input);
+            }
+        }
+
+        document.getElementById('startGame').addEventListener('click', () => {
+            initAudio();
+            teams = Array.from(ui.teamNamesContainer.children).map((input, i) => ({
+                name: input.value.trim() || `Equipe ${i + 1}`, score: 0
+            }));
+            ui.setup.style.display = 'none';
+            ui.game.style.display = 'block';
+            currentTeamIndex = 0;
+            setupRound();
+        });
+
+        // --- LÓGICA DO JOGO ---
+        function setTargetArea() {
+            targetAngle = Math.random() * 160 - 80; 
+            const bg = "#1e293b", p1 = "#f43f5e", p3 = "#fbbf24", p5 = "#22d3ee";
+            const gradient = `conic-gradient(from -90deg at 50% 100%,
+                ${bg} 0deg ${targetAngle - 22.5 + 90}deg,
+                ${p1} ${targetAngle - 22.5 + 90}deg ${targetAngle - 13.5 + 90}deg,
+                ${p3} ${targetAngle - 13.5 + 90}deg ${targetAngle - 4.5 + 90}deg,
+                ${p5} ${targetAngle - 4.5 + 90}deg ${targetAngle + 4.5 + 90}deg,
+                ${p3} ${targetAngle + 4.5 + 90}deg ${targetAngle + 13.5 + 90}deg,
+                ${p1} ${targetAngle + 13.5 + 90}deg ${targetAngle + 22.5 + 90}deg,
+                ${bg} ${targetAngle + 22.5 + 90}deg 180deg)`;
+            ui.targetArea.style.background = gradient;
+        }
+
+        function setRandomClues() {
+            const cluesArray = categoriasDeDicas[currentCategory];
+            const [left, right] = cluesArray[Math.floor(Math.random() * cluesArray.length)];
+            document.getElementById("leftClue").textContent = left;
+            document.getElementById("rightClue").textContent = right;
+        }
+
+        function updateScoreBoard() {
+            ui.totalScoreBoard.innerHTML = teams.map((team, index) =>
+                `<div class="team-badge ${index === currentTeamIndex ? 'active-turn' : ''}">
+                    ${team.name}<span>${team.score} pts</span>
+                </div>`
+            ).join('');
+            ui.turnDisplay.textContent = `VEZ DA EQUIPE: ${teams[currentTeamIndex].name}`;
+        }
+
+        function setupRound() {
+            setTargetArea(); setRandomClues(); updateScoreBoard();
+            isTargetVisible = true; ui.targetArea.style.opacity = "1";
+            
+            ui.toggleBtn.textContent = "OCULTAR ALVO E JOGAR"; ui.toggleBtn.style.display = "block";
+            ui.nextBtn.style.display = "none";
+            
+            ui.skipBtn.style.display = "inline-block"; 
+
+            ui.needle.style.display = "none"; ui.needle.style.transform = "rotate(0deg)";
+            ui.scoreFeedback.innerHTML = "Aguardando jogada...";
+            canMoveNeedle = false;
+        }
+
+        // --- BOTÃO DE PULAR DICA ---
+        ui.skipBtn.addEventListener("click", () => {
+            initAudio(); playTick();
+            setRandomClues();
+        });
+
+        // --- MOVIMENTAÇÃO DO PONTEIRO ---
+        function handleStart(e) { if (!canMoveNeedle) return; isDragging = true; e.preventDefault(); }
+        function handleMove(e) {
+            if (!isDragging || !canMoveNeedle) return; e.preventDefault();
+            const rect = ui.needleContainer.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2, centerY = rect.bottom;
+            const clientX = e.type === "touchmove" ? e.touches[0].clientX : e.clientX;
+            const clientY = e.type === "touchmove" ? e.touches[0].clientY : e.clientY;
+            
+            const angle = (Math.atan2(clientX - centerX, centerY - clientY) * 180) / Math.PI;
+            const clampedAngle = Math.max(-90, Math.min(90, angle));
+            ui.needle.style.transform = `rotate(${clampedAngle}deg)`;
+
+            if (Math.abs(clampedAngle - lastTickAngle) > 5) {
+                playTick(); lastTickAngle = clampedAngle;
+            }
+        }
+        function handleEnd() { isDragging = false; }
+
+        ui.needleContainer.addEventListener("mousedown", handleStart);
+        document.addEventListener("mousemove", handleMove);
+        document.addEventListener("mouseup", handleEnd);
+        ui.needleContainer.addEventListener("touchstart", handleStart, {passive:false});
+        document.addEventListener("touchmove", handleMove, { passive: false });
+        document.addEventListener("touchend", handleEnd);
+
+        // --- LÓGICA PRINCIPAL (JOGAR E REVELAR) ---
+        ui.toggleBtn.addEventListener("click", () => {
+            initAudio();
+            if (isTargetVisible) {
+                isTargetVisible = false; ui.targetArea.style.opacity = "0";
+                ui.toggleBtn.textContent = "CONFIRMAR PALPITE";
+                ui.scoreFeedback.innerHTML = "<span style='color: var(--accent-yellow)'>Gire o ponteiro e confirme.</span>";
+                
+                ui.skipBtn.style.display = "none"; 
+                
+                ui.needle.style.display = "block"; canMoveNeedle = true;
+                playTick();
+            } else {
+                isTargetVisible = true; ui.targetArea.style.opacity = "1";
+                ui.toggleBtn.style.display = "none"; ui.nextBtn.style.display = "block";
+                canMoveNeedle = false;
+                
+                const needleAngle = parseFloat(ui.needle.style.transform.replace("rotate(", "").replace("deg)", "")) || 0;
+                const diff = Math.abs(needleAngle - targetAngle);
+                
+                let score = 0, color = "var(--text-muted)", text = "Errou a área!";
+                if (diff <= 4.5) { score = 5; color = "var(--accent-cyan)"; text = "NA MOSCA!! +5 Pontos"; playWin(); triggerConfetti(); }
+                else if (diff <= 13.5) { score = 3; color = "var(--accent-yellow)"; text = "BOM PALPITE! +3 Pontos"; playReveal(); }
+                else if (diff <= 22.5) { score = 1; color = "var(--accent-pink)"; text = "NA BORDA! +1 Ponto"; playReveal(); }
+                else { playFail(); }
+
+                teams[currentTeamIndex].score += score;
+                ui.scoreFeedback.innerHTML = `<span style="color: ${color};">${text}</span>`;
+                updateScoreBoard();
+                checkWinCondition();
+            }
+        });
+
+        ui.nextBtn.addEventListener("click", () => {
+            currentTeamIndex = (currentTeamIndex + 1) % teams.length;
+            setupRound();
+        });
+
+        // --- CONDIÇÃO DE VITÓRIA ---
+        function checkWinCondition() {
+            if (teams[currentTeamIndex].score >= maxScore) {
+                setTimeout(() => {
+                    ui.game.style.display = 'none';
+                    ui.victory.style.display = 'block';
+                    document.getElementById('winnerName').textContent = teams[currentTeamIndex].name;
+                    document.getElementById('winnerScoreDisplay').textContent = `Atingiu ${teams[currentTeamIndex].score} pontos!`;
+                    playWin(); setTimeout(triggerConfetti, 500); setTimeout(triggerConfetti, 1500);
+                }, 1500);
+            }
+        }
+
+        document.getElementById('playAgainButton').addEventListener('click', () => {
+            ui.victory.style.display = 'none'; ui.setup.style.display = 'block';
+        });
+        document.getElementById('newGameButton').addEventListener('click', () => {
+            ui.game.style.display = 'none'; ui.setup.style.display = 'block';
+        });
+
+        // --- EFEITOS ESPECIAIS (Confete) ---
+        function triggerConfetti() {
+            confetti({ particleCount: 150, spread: 100, origin: { y: 0.6 }, colors: ['#22d3ee', '#fbbf24', '#f43f5e', '#8b5cf6'], ticks: 200, gravity: 0.8, scalar: 1.2 });
+        }
+
+        // --- MODAL REGRAS ---
+        const modal = document.getElementById("howToPlayModal");
+        document.getElementById("howToPlayButton").onclick = () => { modal.style.display = "block"; setTimeout(() => modal.classList.add("show"), 10); }
+        document.querySelector(".close-button").onclick = () => { modal.classList.remove("show"); setTimeout(() => modal.style.display = "none", 300); }
+        window.onclick = (e) => { if (e.target == modal) { modal.classList.remove("show"); setTimeout(() => modal.style.display = "none", 300); } }
+
+    </script>
+</body>
+</html>
